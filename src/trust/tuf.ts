@@ -57,6 +57,13 @@ export interface TrustedRootProviderOptions {
    * Default: false
    */
   disableCache?: boolean;
+
+  /**
+   * Fetch implementation used for TUF metadata and target requests.
+   * Defaults to the global fetch. Supply a bounded wrapper to enforce
+   * timeouts, size limits, or other request policies.
+   */
+  fetch?: typeof globalThis.fetch;
 }
 
 /**
@@ -94,6 +101,7 @@ export class TrustedRootProvider {
   private tufClient?: TUFClient;
   private cachedRoot?: TrustedRoot;
   private cacheTimestamp?: number;
+  private fetchImpl?: typeof globalThis.fetch;
 
   constructor(options: TrustedRootProviderOptions = {}) {
     const metadataUrl = options.metadataUrl || DEFAULT_CONFIG.metadataUrl;
@@ -105,6 +113,7 @@ export class TrustedRootProvider {
     this.trustedRootTarget = options.trustedRootTarget || DEFAULT_CONFIG.trustedRootTarget;
     this.cacheTTL = options.cacheTTL ?? DEFAULT_CONFIG.cacheTTL;
     this.disableCache = options.disableCache ?? false;
+    this.fetchImpl = options.fetch;
   }
 
   /**
@@ -122,12 +131,15 @@ export class TrustedRootProvider {
       // Get initial root metadata
       const rootMetadata = this.initialRoot || await this.getDefaultRoot();
 
+      const clientOptions = this.fetchImpl
+        ? { disableCache: this.disableCache, fetch: this.fetchImpl }
+        : { disableCache: this.disableCache };
       this.tufClient = new TUFClient(
         this.metadataUrl,
         rootMetadata,
         this.namespace,
         this.targetBaseUrl,
-        { disableCache: this.disableCache }
+        clientOptions
       );
     } catch (error) {
       throw new Error(
