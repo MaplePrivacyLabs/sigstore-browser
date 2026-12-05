@@ -37,6 +37,8 @@ export interface Corpus {
   conformance: ConformanceVector[];
   // Sigstore's staging trusted root (TUF snapshot), which has retired logs and an RSA CT log key.
   stagingRoot: string;
+  // Sigstore's production trusted root, as published by the production TUF repository.
+  productionRoot: string;
 }
 
 const read = (file: string) => readFileSync(file, "utf8");
@@ -107,5 +109,6 @@ export function loadCorpus(): Corpus {
     managedKey: loadManagedKeyCorpus(),
     conformance: loadConformance(),
     stagingRoot: read(path.join(VECTORS_DIR, "managed-key", "sources", "trusted_root.staging.json")),
+    productionRoot: read(path.join(VECTORS_DIR, "managed-key", "sources", "trusted_root.production.json")),
   };
 }
