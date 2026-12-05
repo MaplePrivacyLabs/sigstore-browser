@@ -38,6 +38,12 @@ export interface TrustedRootProviderOptions {
      * Default: false
      */
     disableCache?: boolean;
+    /**
+     * Fetch implementation used for TUF metadata and target requests.
+     * Defaults to the global fetch. Supply a bounded wrapper to enforce
+     * timeouts, size limits, or other request policies.
+     */
+    fetch?: typeof globalThis.fetch;
 }
 /**
  * Provides Sigstore trusted root via TUF for secure updates
@@ -62,6 +68,7 @@ export declare class TrustedRootProvider {
     private tufClient?;
     private cachedRoot?;
     private cacheTimestamp?;
+    private fetchImpl?;
     constructor(options?: TrustedRootProviderOptions);
     /**
      * Initialize the TUF client

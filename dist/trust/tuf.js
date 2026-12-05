@@ -40,6 +40,7 @@ export class TrustedRootProvider {
         this.trustedRootTarget = options.trustedRootTarget || DEFAULT_CONFIG.trustedRootTarget;
         this.cacheTTL = options.cacheTTL ?? DEFAULT_CONFIG.cacheTTL;
         this.disableCache = options.disableCache ?? false;
+        this.fetchImpl = options.fetch;
     }
     /**
      * Initialize the TUF client
@@ -53,7 +54,10 @@ export class TrustedRootProvider {
             const { TUFClient } = await import('@freedomofpress/tuf-browser');
             // Get initial root metadata
             const rootMetadata = this.initialRoot || await this.getDefaultRoot();
-            this.tufClient = new TUFClient(this.metadataUrl, rootMetadata, this.namespace, this.targetBaseUrl, { disableCache: this.disableCache });
+            const clientOptions = this.fetchImpl
+                ? { disableCache: this.disableCache, fetch: this.fetchImpl }
+                : { disableCache: this.disableCache };
+            this.tufClient = new TUFClient(this.metadataUrl, rootMetadata, this.namespace, this.targetBaseUrl, clientOptions);
         }
         catch (error) {
             throw new Error(`Failed to initialize TUF client: ${error instanceof Error ? error.message : String(error)}`);
